@@ -108,11 +108,36 @@ button,select,input{font:inherit;color:inherit}
 .d-val{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:clamp(28px,8vw,40px);line-height:1.15;word-break:break-all}
 .d-val small{font-size:.42em;color:var(--muted);font-weight:500;margin-left:4px;white-space:nowrap;display:inline-block}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.6vw,8px)}
-.pad button{border:none;background:var(--key);border-radius:10px;height:clamp(50px,13vw,58px);font-size:clamp(18px,5vw,22px);font-family:var(--f-mono);cursor:pointer;transition:filter .1s,transform .05s}
+.pad button{border:none;background:var(--key);border-radius:10px;height:var(--kh,clamp(50px,13vw,58px));font-size:clamp(18px,5vw,22px);font-family:var(--f-mono);cursor:pointer;transition:filter .1s,transform .05s}
 .pad button:active{transform:scale(.97);filter:brightness(.93)}
 .pad .op{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .pad .fn{color:var(--muted);font-family:var(--f-sans);font-size:clamp(15px,4.2vw,18px);font-weight:600}
 .pad .eq{background:var(--accent);color:var(--accent-ink);font-weight:600}
+/* 화면 높이가 작은 기종: 숫자패드 마지막 줄까지 한 화면에 보이도록 단계적으로 줄임 (fitPad가 compact → tight 순서로 붙임) */
+:root.compact body{padding-top:8px}
+:root.compact .wrap,:root.compact .view{gap:8px}
+:root.compact .board{gap:6px}
+:root.compact .card{padding:8px 12px;row-gap:2px}
+:root.compact .c-flag{font-size:clamp(24px,7vw,36px)}
+:root.compact .c-name b{font-size:clamp(16px,4.4vw,22px)}
+:root.compact .c-meta{font-size:clamp(12px,3.1vw,15px)}
+:root.compact .c-amt .usd{margin-top:1px}
+:root.compact .fxdate{font-size:12px}
+:root.compact .calc{padding:8px;gap:6px}
+:root.compact .display{padding:4px 10px}
+:root.compact .d-expr{font-size:13px;min-height:1.2em}
+:root.compact .d-val{font-size:clamp(24px,7vw,32px)}
+:root.compact .pad{gap:5px}
+:root.tight body{padding-top:4px}
+:root.tight .top h1{font-size:16px}
+:root.tight .card{padding:6px 10px;row-gap:1px}
+:root.tight .c-role{font-size:10px}
+:root.tight .c-flag{font-size:clamp(22px,6.4vw,30px)}
+:root.tight .c-name b{font-size:clamp(15px,4.2vw,19px)}
+:root.tight .c-rate{font-size:11px}
+:root.tight .display{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 10px}
+:root.tight .d-expr{flex:1 1 auto;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+:root.tight .d-val{flex:none;font-size:clamp(22px,6.4vw,28px)}
 
 .settle{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(10px,2.5vw,14px) clamp(6px,2vw,14px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .settle h2,.result h2{margin:0;font-size:20px}
@@ -154,7 +179,7 @@ button,select,input{font:inherit;color:inherit}
 .p-head span{font-size:13px;color:var(--muted)}
 .fav-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}
 .fav-row::-webkit-scrollbar{display:none}
-.fav{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px 6px 8px;cursor:pointer;position:relative}
+.fav{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:6px 14px 6px 8px;cursor:pointer;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .fav .ff{font-size:24px;line-height:1}
 .fav .fn{display:flex;flex-direction:column;line-height:1.15;font-weight:600;font-size:14px;text-align:left}
 .fav .fn small{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-weight:500}
@@ -162,6 +187,17 @@ button,select,input{font:inherit;color:inherit}
 .fav .hot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--up);border:2px solid var(--paper)}
 .fav.add{color:var(--accent);font-weight:600;font-size:14px;padding:6px 16px;border-style:dashed}
 .fav.add select{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer;width:100%}
+/* 즐겨찾기 편집: 칩을 꾹 누르면 줄바꿈 배치로 펼치고, 끌어서 순서 변경 · ✕로 삭제 */
+.fav .del{display:none;position:absolute;top:50%;right:6px;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--up);color:#fff;font-size:12px;font-weight:700;line-height:22px;text-align:center;cursor:pointer}
+.fav-row.editing{flex-wrap:wrap;overflow:visible}
+.fav-row.editing .fav[data-cur]{touch-action:none;padding-right:34px;animation:jig .22s ease-in-out infinite alternate;cursor:grab}
+.fav-row.editing .fav .del{display:block}
+.fav-row.editing .fav .hot,.fav-row.editing .fav.add{display:none}
+.fav-row.editing .fav.dragging{animation:none;z-index:3;box-shadow:0 8px 20px rgb(0 0 0/.22);cursor:grabbing}
+@keyframes jig{from{rotate:-1.2deg}to{rotate:1.2deg}}
+@media (prefers-reduced-motion:reduce){.fav-row.editing .fav[data-cur]{animation:none}}
+.fav-hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.fav-hint:empty{display:none}
 .t-alert{background:var(--up-soft);border:1px solid var(--up);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
 .t-alert b{color:var(--up)}
 .t-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -336,8 +372,9 @@ button,select,input{font:inherit;color:inherit}
 
   <div class="view" id="vTrend" hidden>
     <section class="panel" aria-label="즐겨찾기">
-      <div class="p-head"><h2>즐겨찾기</h2><span id="tBase">기준 KRW</span></div>
+      <div class="p-head"><h2>즐겨찾기</h2><span id="tBase">기준 KRW</span><button class="ghost" id="favDone" hidden>완료</button></div>
       <div class="fav-row" id="favRow"></div>
+      <p class="fav-hint" id="favHint"></p>
     </section>
     <div class="t-alert" id="tAlert" hidden></div>
     <section class="panel" aria-label="환율 추이">
@@ -473,6 +510,7 @@ const WMO={0:["☀️","맑음"],1:["🌤️","맑음"],2:["⛅","구름"],3:["�
 
 const $=id=>document.getElementById(id);
 const byC=c=>COUNTRIES.find(x=>x.c===c);
+const ROOT=document.documentElement;
 function load(){try{return JSON.parse(localStorage.getItem("fxcalc3"))}catch(e){return null}}
 function save(){try{localStorage.setItem("fxcalc3",JSON.stringify(S))}catch(e){}}
 const S=Object.assign({L:"JP",B:"KR",Li:0,Bi:0,tip:0,svc:0,ppl:1,expr:""},load()||{});
@@ -511,7 +549,7 @@ function renderCards(fetchWx){
     cs.value=String(Math.max(0,c.cities.findIndex(x=>x[0]===c.city)));
     if(fetchWx)weather(id,c);
   }
-  tick(); amounts();
+  tick(); amounts(); fitPad();
 }
 function amounts(){
   const L=byC(S.L).cur, v=current();
@@ -531,7 +569,7 @@ function amounts(){
 function fitAll(){
   // 세 줄 모두 같은 글자 크기로 맞춰 오른쪽 끝에서 나란히 비교되게
   const ns=["cardL","cardB"].map(id=>q(id,"data-a"));
-  let size=56;
+  let size=ROOT.classList.contains("tight")?36:ROOT.classList.contains("compact")?44:56;
   for(const box of ns){
     const n=box.querySelector(".n"); if(!n)continue;
     const cs=getComputedStyle(box), w=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(w<=0)continue;
@@ -542,7 +580,22 @@ function fitAll(){
   for(const box of ns){const n=box.querySelector(".n");if(n)n.style.fontSize=size+"px"}
 }
 try{new ResizeObserver(()=>fitAll()).observe(document.querySelector(".board"))}catch(e){addEventListener("resize",fitAll)}
-document.fonts&&document.fonts.ready.then(fitAll);
+document.fonts&&document.fonts.ready.then(()=>{fitAll();fitPad()});
+// 기종마다 화면 높이가 달라서, 계산기 탭에서는 숫자패드 마지막 줄이 하단 탭 위에 오도록 맞춤
+// 1) 키 높이를 조금 줄이고 2) 그래도 넘치면 카드·표시창을 촘촘하게(compact) 3) 더 작은 화면은 tight
+function fitPad(){
+  if($("vCalc").hidden)return;
+  const tab=document.querySelector(".tabbar"), pad=$("pad");
+  const over=()=>pad.getBoundingClientRect().bottom+scrollY-(innerHeight-tab.offsetHeight-6);
+  const key=()=>pad.firstElementChild.offsetHeight;
+  const shrink=min=>{for(let i=0;i<3;i++){const o=over();if(o<=0)break;ROOT.style.setProperty("--kh",Math.max(min,key()-Math.ceil(o/4.5))+"px")}};
+  ROOT.classList.remove("compact","tight"); ROOT.style.removeProperty("--kh"); fitAll();
+  if(innerWidth>=880||over()<=0)return;
+  shrink(48); if(over()<=0)return;
+  ROOT.style.removeProperty("--kh"); ROOT.classList.add("compact"); fitAll(); shrink(44); if(over()<=0)return;
+  ROOT.style.removeProperty("--kh"); ROOT.classList.add("tight"); fitAll(); shrink(38);
+}
+{let lw=innerWidth,lh=innerHeight,t;addEventListener("resize",()=>{if(innerWidth===lw&&innerHeight===lh)return;lw=innerWidth;lh=innerHeight;clearTimeout(t);t=setTimeout(fitPad,120)})}
 const fmtSmall=v=>v.toLocaleString("ko-KR",{maximumFractionDigits:v<1?4:2});
 
 function hm(tz){return new Date().toLocaleTimeString("ko-KR",{timeZone:tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})}
@@ -659,10 +712,11 @@ function fetchT(url,ms=7000){
   return fetch(url,{signal:ac.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw 0;return r.json()});
 }
 function setStatus(ok,text){const s=$("fxStatus");s.className="status "+(ok?"live":"off");s.querySelector("span").textContent=text}
-const whenStr=ms=>new Date(ms).toLocaleString("ko-KR",{year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const whenStr=ms=>{const d=new Date(ms);return d.toLocaleString("ko-KR",{...(d.getFullYear()!==new Date().getFullYear()&&{year:"numeric"}),month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"})};
 function showDate(ms,stale){
   $("fxWhen").textContent=ms?whenStr(ms):"예시 환율 (인터넷 연결 후 갱신)";
   $("fxDate").classList.toggle("stale",!!stale||!ms);
+  fitPad();
 }
 function useCache(){
   try{const c=JSON.parse(localStorage.getItem("fxrates"));if(c&&c.rates&&c.t){rates={...FALLBACK,...c.rates};return c.t}}catch(e){}
@@ -710,6 +764,7 @@ if(!S.alerts||typeof S.alerts!=="object")S.alerts={};
 if(!PER[S.tPer])S.tPer="1m";
 if(!S.tSel)S.tSel=S.favs[0]||byC(S.L).cur;
 let status={}, view="calc", cur={pts:[],u:1,B:"KRW"};
+let editing=false, press=null, drag=null, noClick=false;
 
 /* ---- 화면 전환 ---- */
 function route(){
@@ -718,7 +773,8 @@ function route(){
   $("vCalc").hidden=v!=="calc"; $("vTrend").hidden=v!=="trend"; $("vNear").hidden=v!=="near";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
   if(changed)scrollTo(0,0);
-  if(v==="trend"){renderFavs();renderTrend()} else if(v==="near"){if(window.nearShow)nearShow()} else fitAll();
+  if(changed&&v!=="trend"&&editing)setEditing(false);
+  if(v==="trend"){renderFavs();renderTrend()} else if(v==="near"){if(window.nearShow)nearShow()} else fitPad();
 }
 addEventListener("hashchange",route);
 
@@ -726,14 +782,75 @@ addEventListener("hashchange",route);
 const addOpts='<option value="">통화 추가</option>'+Object.entries(R).map(([k,name])=>`<optgroup label="${name}">`+
   COUNTRIES.filter(x=>x.r===k).map(x=>`<option value="${x.cur}">${x.f} ${x.n} · ${x.cur}</option>`).join("")+`</optgroup>`).join("");
 function renderFavs(){
+  if(drag)return; // 끄는 중에는 다시 그리지 않음
   const B=baseCur();
   $("tBase").textContent=`기준 ${byC(S.B).f} ${B}`;
   $("favRow").innerHTML=S.favs.map(c=>{const i=curInfo(c),st=status[c],hot=st&&(st.isLow||st.belowTarget);
-    return `<button class="fav" data-cur="${c}" aria-pressed="${c===S.tSel}"><span class="ff">${i.f}</span><span class="fn">${i.n}<small>${c}</small></span>${hot?'<i class="hot" title="알림 조건 충족"></i>':""}</button>`}).join("")+
+    return `<button class="fav" data-cur="${c}" aria-pressed="${c===S.tSel}"><span class="ff">${i.f}</span><span class="fn">${i.n}<small>${c}</small></span>${hot?'<i class="hot" title="알림 조건 충족"></i>':""}<span class="del" data-del="${c}" role="button" aria-label="${i.n} 즐겨찾기 삭제">✕</span></button>`}).join("")+
     `<label class="fav add">＋ 추가<select id="favAdd" aria-label="즐겨찾기 통화 추가">${addOpts}</select></label>`;
   $("favAdd").onchange=e=>{const c=e.target.value;if(!c)return;if(!S.favs.includes(c))S.favs.push(c);S.tSel=c;save();syncAlerts();renderFavs();renderTrend()};
+  applyEditing();
 }
-$("favRow").addEventListener("click",e=>{const b=e.target.closest(".fav[data-cur]");if(!b)return;S.tSel=b.dataset.cur;save();renderFavs();renderTrend()});
+function applyEditing(){
+  if(!S.favs.length)editing=false;
+  $("favRow").classList.toggle("editing",editing); $("favDone").hidden=!editing; $("tBase").hidden=editing;
+  $("favHint").textContent=editing?"끌어서 순서를 바꾸고, ✕를 누르면 지워져요":S.favs.length>1?"칩을 꾹 누르면 순서를 바꾸거나 지울 수 있어요":S.favs.length?"칩을 꾹 누르면 지울 수 있어요":"";
+}
+/* 즐겨찾기 편집: 꾹 누르기(0.5초) → 편집 모드, 그대로 끌면 순서 변경 */
+const row=$("favRow");
+function setEditing(on){editing=on;applyEditing()}
+function place(){ // 끌고 있는 칩이 손가락을 따라오게 (DOM 순서가 바뀌면 기준 위치를 다시 잼)
+  const c=drag.chip; c.style.transform=""; const r=c.getBoundingClientRect();
+  c.style.transform=`translate(${drag.x-drag.ox-r.left}px,${drag.y-drag.oy-r.top}px)`;
+}
+function startDrag(chip,x,y,id){
+  const r=chip.getBoundingClientRect();
+  drag={chip,id,x,y,ox:x-r.left,oy:y-r.top,moved:false}; chip.classList.add("dragging");
+  try{chip.setPointerCapture(id)}catch(e){}
+}
+function endDrag(){
+  if(!drag)return; const c=drag.chip; c.classList.remove("dragging"); c.style.transform="";
+  if(drag.moved){S.favs=[...row.querySelectorAll(".fav[data-cur]")].map(x=>x.dataset.cur);save();syncAlerts()}
+  drag=null; noClick=true;
+}
+row.addEventListener("pointerdown",e=>{
+  noClick=false;
+  const chip=e.target.closest(".fav[data-cur]"); if(!chip||e.target.closest(".del"))return;
+  if(editing){startDrag(chip,e.clientX,e.clientY,e.pointerId);return}
+  const cur=chip.dataset.cur;
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:setTimeout(()=>{
+    const p=press; press=null; if(!p)return;
+    noClick=true; try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+    setEditing(true);
+    const c=row.querySelector(`.fav[data-cur="${cur}"]`); if(c)startDrag(c,p.lx,p.ly,p.id);
+  },500)};
+});
+row.addEventListener("pointermove",e=>{
+  if(press&&e.pointerId===press.id){press.lx=e.clientX;press.ly=e.clientY;if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){clearTimeout(press.t);press=null}}
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.x=e.clientX; drag.y=e.clientY; drag.moved=true;
+  for(const o of row.querySelectorAll(".fav[data-cur]")){
+    if(o===drag.chip)continue; const r=o.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      row.insertBefore(drag.chip,e.clientX<r.left+r.width/2?o:o.nextSibling); break;
+    }
+  }
+  place();
+});
+const stop=e=>{if(press&&e.pointerId===press.id){clearTimeout(press.t);press=null} if(drag&&e.pointerId===drag.id)endDrag()};
+row.addEventListener("pointerup",stop); row.addEventListener("pointercancel",stop);
+// 꾹 누른 채로 끌 때 가로 스크롤·길게 누르기 메뉴가 끼어들지 않게
+row.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+row.addEventListener("contextmenu",e=>e.preventDefault());
+row.addEventListener("click",e=>{
+  if(noClick){noClick=false;e.preventDefault();return}
+  const d=e.target.closest("[data-del]");
+  if(d){const c=d.dataset.del;S.favs=S.favs.filter(x=>x!==c);save();syncAlerts();renderFavs();renderStar();return}
+  if(editing)return;
+  const b=e.target.closest(".fav[data-cur]");if(!b)return;S.tSel=b.dataset.cur;save();renderFavs();renderTrend();
+});
+$("favDone").onclick=()=>setEditing(false);
+document.addEventListener("pointerdown",e=>{if(editing&&!e.target.closest("#favRow,#favDone"))setEditing(false)});
 $("tStar").onclick=()=>{
   const c=S.tSel,i=S.favs.indexOf(c);
   if(i>=0)S.favs.splice(i,1); else S.favs.push(c);
